@@ -1,66 +1,78 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import type { Country } from "./types";
+import { getAllCountries } from "./lib/api/country";
 import styles from "./page.module.css";
 
-export default function Home() {
+export default function HomePage() {
+  const [countries, setCountries] = useState<Country[]>([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const run = async () => {
+      try {
+        const data = await getAllCountries();
+        setCountries(data);
+      } finally {
+        setLoading(false);
+      }
+    };
+    run();
+  }, []);
+
+  const filtered = useMemo(() => {
+    const s = search.trim().toLowerCase();
+    if (!s) return countries;
+
+    return countries.filter((c) =>
+      c.name.common.toLowerCase().includes(s)
+    );
+  }, [countries, search]);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className={styles.container}>
+      <h1 className={styles.title}>Países</h1>
+
+      <input
+        className={styles.search}
+        type="text"
+        placeholder="Buscar país (ej: Spain)..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+
+      {loading ? (
+        <p>Cargando...</p>
+      ) : (
+        <div className={styles.grid}>
+          {filtered.map((country) => {
+            const href = `/${encodeURIComponent(country.name.common)}`;
+            const flag = country.flags?.png || country.flags?.svg;
+
+            return (
+              <Link key={country.name.common} href={href} className={styles.link}>
+                <article className={styles.card}>
+                  {flag ? (
+                    <img
+                      className={styles.flag}
+                      src={flag}
+                      alt={country.flags?.alt || `Bandera de ${country.name.common}`}
+                    />
+                  ) : null}
+
+                  <h3 className={styles.countryName}>{country.name.common}</h3>
+                  <p className={styles.population}>
+                    Población: {new Intl.NumberFormat("es-ES").format(country.population)}
+                  </p>
+                </article>
+              </Link>
+            );
+          })}
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      )}
+    </main>
   );
 }
