@@ -1,4 +1,4 @@
-# FRONT - PRÁCTICA 1:
+# FRONT - PRÁCTICA 2:
 - En esta práctica he desarrollado una aplicación utilizando Next.js que consume la API pública de REST Countries. 
 - La aplicación muestra un listado de países y permite navegar a una página de detalle de cada uno mediante rutas dinámicas.
 
